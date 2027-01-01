@@ -15,7 +15,7 @@ textarea,input,select{width:100%;background:var(--card);color:var(--ink)}
 button,a.b{background:transparent;color:var(--accent);cursor:pointer;text-decoration:none;display:inline-block}
 button[aria-pressed=true],#hasard{background:var(--accent);color:var(--on)}
 details{margin:12px 0}summary{cursor:pointer;color:var(--accent);padding:8px 0}nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}#hasard{width:100%}
-article{background:var(--card);border-radius:12px;padding:14px;margin-top:12px}
+article .couv{display:flex;flex-direction:column;align-items:center;justify-content:center;flex-wrap:nowrap;width:100%;min-height:220px;border-radius:10px;margin-bottom:12px;padding:16px;text-align:center;color:#fff}.couv span{font-size:64px}.couv b{font-size:1.4rem}article{background:var(--card);border-radius:12px;padding:14px;margin-top:12px}
 p{margin:6px 0 10px}#reponse{white-space:pre-wrap}#ia{margin-bottom:16px}small{color:var(--soft)}article div{display:flex;flex-wrap:wrap;gap:8px}
 </style></head><body><main>
 <h1>MulendaCiné</h1>
@@ -63,7 +63,9 @@ const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f’']/g,""
 const epoque=f=>{const [a,b]=$("epoque").value.split("-");return f[1]>=+a&&f[1]<=+b};
 const libre=f=>!vu.includes(f[0])&&epoque(f);
 const visible=f=>genre=="Déjà vus"?vu.includes(f[0])&&epoque(f):libre(f)&&(genre=="Tous"||(genre=="Favoris"?fav.includes(f[0]):f[2]==genre));
-const carte=f=>`<article><h2>${f[0]}</h2><small>${f[2]}, ${f[1]}</small><p>${f[3]}</p>${A[f[0]]?`<p><small>Avec ${A[f[0]]}</small></p>`:""}<div><a class="b" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(f[0]+" "+f[1]+" bande annonce")}">Bande-annonce</a><button data-f="${F.indexOf(f)}" aria-pressed="${fav.includes(f[0])}">${fav.includes(f[0])?"Dans mes favoris":"Ajouter aux favoris"}</button><button data-v="${F.indexOf(f)}" aria-pressed="${vu.includes(f[0])}">Déjà vu</button></div></article>`;
+const V={"Romance":["❤️","#9d2450"],"Action":["💥","#a03a10"],"Comédie":["😂","#7a5c00"],"Horreur":["👻","#2b2b3d"],"Science-fiction":["🚀","#123a7a"],"Dessin animé":["🎨","#0d6b60"],"Manga":["⚔️","#6b1f8a"],"Séries":["📺","#1f4d8f"],"Indiennes":["🪔","#8a3f00"],"Novelas":["🌹","#8a1538"],"Afrique":["🌍","#1f6b2c"]};
+const couv=f=>{const [i,c]=V[f[2]]||["🎬","#4b3fd1"];return `<div class="couv" style="background:linear-gradient(150deg,${c},#14152a)" aria-hidden="true"><span>${i}</span><b>${f[0]}</b></div>`};
+const carte=f=>`<article>${couv(f)}<h2>${f[0]}</h2><small>${f[2]}, ${f[1]}</small><p>${f[3]}</p>${A[f[0]]?`<p><small>Avec ${A[f[0]]}</small></p>`:""}<div><a class="b" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(f[0]+" "+f[1]+" bande annonce")}">Bande-annonce</a><button data-f="${F.indexOf(f)}" aria-pressed="${fav.includes(f[0])}">${fav.includes(f[0])?"Dans mes favoris":"Ajouter aux favoris"}</button><button data-v="${F.indexOf(f)}" aria-pressed="${vu.includes(f[0])}">Déjà vu</button></div></article>`;
 function voir(){
  const t=norm($("q").value).trim(),noms=t.split(/,| et /).map(x=>x.trim()).filter(x=>x.length>2);
  const score=f=>{const s=norm(f[0]+" | "+(A[f[0]]||""));if(s.includes(t))return 99;const h=norm(f[3]),mots=t.split(/\s+/).filter(x=>x.length>3);return noms.filter(n=>s.includes(n)).length*10+(mots.length&&mots.every(x=>h.includes(x))?1:0)};
